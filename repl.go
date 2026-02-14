@@ -9,9 +9,12 @@ import (
 	"github.com/carnex/pokedex/internal/pokeapi"
 )
 
-func startRepl() {
+func startRepl(client *pokeapi.Client) {
 	reader := bufio.NewScanner(os.Stdin)
-	cfg := config{}
+	cfg := config{
+		client: *client,
+	}
+
 	for {
 		fmt.Print("Pokedex > ")
 		reader.Scan()
@@ -52,6 +55,7 @@ type cliCommand struct {
 type config struct {
 	next     string
 	previous string
+	client   pokeapi.Client
 }
 
 func getCommands() map[string]cliCommand {
@@ -102,7 +106,7 @@ func commandMap(cfg *config) error {
 	if cfg.next != "" {
 		url = cfg.next
 	}
-	locations, err := pokeapi.PullLocationData(url)
+	locations, err := cfg.client.PullLocationData(url)
 	if err != nil {
 		return err
 	}
@@ -123,7 +127,7 @@ func commandMapb(cfg *config) error {
 	if cfg.previous == "" {
 		return fmt.Errorf("No previous locations available")
 	}
-	locations, err := pokeapi.PullLocationData(cfg.previous)
+	locations, err := cfg.client.PullLocationData(cfg.previous)
 	if err != nil {
 		return err
 	}
