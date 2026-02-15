@@ -6,19 +6,19 @@ import (
 )
 
 type Cache struct {
-	entries  map[string]cacheEntry
+	Entries  map[string]CacheEntry
 	mux      sync.Mutex
 	interval time.Duration
 }
 
-type cacheEntry struct {
+type CacheEntry struct {
 	createdAt time.Time
-	val       []byte
+	Val       []byte
 }
 
 func NewCache(td time.Duration) *Cache {
 	cache := &Cache{
-		entries: make(map[string]cacheEntry),
+		Entries: make(map[string]CacheEntry),
 	}
 	cache.interval = td
 	go cache.reapLoop()
@@ -28,9 +28,9 @@ func NewCache(td time.Duration) *Cache {
 func (c *Cache) Add(key string, val []byte) {
 	c.mux.Lock()
 	defer c.mux.Unlock()
-	c.entries[key] = cacheEntry{
+	c.Entries[key] = CacheEntry{
 		createdAt: time.Now(),
-		val:       val,
+		Val:       val,
 	}
 }
 
@@ -38,11 +38,11 @@ func (c *Cache) Get(key string) ([]byte, bool) {
 	var value []byte
 	c.mux.Lock()
 	defer c.mux.Unlock()
-	_, ok := c.entries[key]
+	_, ok := c.Entries[key]
 	if !ok {
 		return value, false
 	}
-	value = c.entries[key].val
+	value = c.Entries[key].Val
 	return value, true
 }
 
@@ -50,9 +50,9 @@ func (c *Cache) reapLoop() {
 	ticker := time.NewTicker(c.interval)
 	for range ticker.C {
 		c.mux.Lock()
-		for key, entry := range c.entries {
+		for key, entry := range c.Entries {
 			if time.Since(entry.createdAt) > c.interval {
-				delete(c.entries, key)
+				delete(c.Entries, key)
 			}
 		}
 		c.mux.Unlock()
